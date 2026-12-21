@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>拾谱 · 音频转简谱</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="/" aria-label="拾谱首页"><img src="/logo.svg" alt="">拾谱</a>
+    <nav>
+      <button id="studio" class="active">制谱台</button>
+      <button id="library">我的曲谱</button>
+    </nav>
+    <form id="searchForm" role="search">
+      <button type="submit" aria-label="搜索歌曲"><i data-icon="search"></i></button>
+      <input id="search" placeholder="搜歌名或粘贴视频链接" aria-label="搜歌名或粘贴视频链接" maxlength="2048" autocomplete="off">
+      <button type="submit" aria-label="确认搜索" class="enter"><i data-icon="corner-down-left"></i></button>
+    </form>
+    <button class="secondary" id="record" title="录制浏览器标签页声音"><i data-icon="audio-lines"></i>网页录音</button>
+    <button class="primary" id="import"><i data-icon="upload"></i>导入文件</button>
+    <button id="phone" class="ico" title="手机连接" aria-label="手机连接"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M11 18.5h2"/></svg></button>
+    <button id="help" title="使用帮助" class="ico" aria-label="使用帮助"><i data-icon="circle-help"></i></button>
+  </div>
+</header>
+<main class="wrap">
+  <section id="desk">
+    <div id="player">
+      <div id="scenery" aria-hidden="true"></div>
+      <button id="mixOpen" aria-expanded="false" aria-controls="mixRack"><i data-icon="audio-lines"></i>多轨混音<i data-icon="chevron-down"></i></button>
+      <div class="playerInner">
+        <div class="nameRow">
+          <h1 id="songName">拾谱</h1>
+          <button id="rename" title="重命名" aria-label="重命名"><i data-icon="pencil-line"></i></button>
+          <span id="badge" hidden></span>
+          <button id="firstNote" hidden title="跳过前奏，在当前音轨从第一个音符开始试听">从首音听</button>
+        </div>
+        <div id="wave" aria-label="播放进度" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <canvas id="waveform"></canvas><div id="head"></div>
+        </div>
+      </div>
+      <div id="transport" role="group" aria-label="播放控制">
+        <div class="controls">
+          <button id="prev" class="ico skip" title="上一小节" aria-label="上一小节"><i data-icon="skip-back"></i></button>
+          <button id="play" title="播放或暂停（空格）" aria-label="播放或暂停"><i data-icon="play"></i></button>
+          <button id="next" class="ico skip" title="下一小节" aria-label="下一小节"><i data-icon="skip-forward"></i></button>
+          <div class="timer"><span id="elapsed">00:00</span><span class="slash">/</span><span id="duration">00:00</span></div>
+          <div class="segment">
+            <button class="on" id="original">原音</button><button id="vocals" hidden>人声</button><button id="synth">简谱</button><button id="mixed" hidden>混音</button>
+          </div>
+          <button id="rate">1.0×<i data-icon="chevron-down"></i></button>
+          <button class="ico" id="loop" aria-label="循环播放" title="整曲循环" aria-pressed="false"><i data-icon="repeat"></i></button>
+          <button class="ico" id="volume" aria-label="静音" title="静音"><i data-icon="volume-2"></i></button>
+        </div>
+        <button id="practice" aria-pressed="false" title="在谱上点选起止位置，循环练习"><i data-icon="repeat"></i>选段<span>练习</span></button>
+        <button id="follow" aria-pressed="true" aria-label="自动跟谱" title="关闭自动滚动，保留音符高亮"><span class="switch"></span><span id="followLabel">自动跟谱</span></button>
+      </div>
+      <div id="practicePanel" hidden>
+        <span id="practiceText" role="status"></span>
+        <label><input id="breath" type="checkbox">换气 1 秒</label>
+        <button id="pickAgain" hidden>重选</button>
+        <button id="finishPractice">退出</button>
+      </div>
+    </div>
+    <section id="mixRack" hidden aria-label="多轨混音"></section>
+    <div class="sheet">
+      <div class="toolbar">
+        <div class="barTitle"><i data-icon="music-2"></i>主旋律简谱</div>
+        <span class="divider"></span>
+        <div class="config">
+          <button id="key" title="调号"></button>
+          <button id="meter" title="拍号"></button>
+          <button id="tempo" title="每分钟拍数"></button>
+          <button id="settings" title="节奏设置与跟谱微调" aria-label="节奏设置与跟谱微调"><i data-icon="sliders-horizontal"></i></button>
+          <button id="harp" aria-pressed="false" title="C 调十孔布鲁斯口琴 · 显示吹吸孔位并用简谱试听">C 调口琴</button>
+        </div>
+        <div class="scoreMode" role="group" aria-label="简谱样式">
+          <button id="simple" aria-pressed="true" title="按八分音符简化节奏，每次起音只写一个数字">极简</button>
+          <button id="originalScore" aria-pressed="false" title="查看完整节奏和连音线">原谱</button>
+        </div>
+        <div class="actions">
+          <div class="zoom">
+            <button class="ico" id="out" aria-label="缩小"><i data-icon="minus"></i></button>
+            <button id="zoom" title="恢复默认大小">100%</button>
+            <button class="ico" id="in" aria-label="放大"><i data-icon="plus"></i></button>
+          </div>
+          <span class="divider"></span>
+          <button id="edit" class="secondary"><i data-icon="pencil-line"></i><span>编辑</span></button>
+          <button id="export" class="primary"><i data-icon="download"></i>导出<i data-icon="chevron-down"></i></button>
+        </div>
+      </div>
+      <div id="editor" hidden>
+        <span id="current">点击音符开始校对</span>
+        <button id="lower" title="降低半音">− 半音</button><button id="higher" title="升高半音">+ 半音</button>
+        <button id="divide">拆分</button><button id="join">合并后音</button><button id="removeNote">休止</button>
+        <button id="undo" title="撤销"><i data-icon="undo-2"></i></button>
+        <button id="redo" title="重做"><i data-icon="redo-2"></i></button>
+        <button id="finishEdit">完成</button>
+      </div>
+      <div id="printHeading"></div>
+      <div id="harpGuide" hidden></div>
+      <div id="notationGuide" hidden>
+        <div id="keyChange"></div>
+        <div id="holdGuide"><span>–</span> 延长一拍　<span class="halfHold">–</span> 延长半拍</div>
+      </div>
+      <div id="score" aria-label="简谱"></div>
+      <div class="sheetFoot">
+        <div id="stats"></div>
+        <button id="retranscribe" hidden title="从保存的音频分离人声，另存新谱"><i data-icon="audio-lines"></i>分离人声另制新谱</button>
+      </div>
+    </div>
+    <div id="source"></div>
+  </section>
+  <section id="collection" hidden>
+    <div class="sectionHeading"><h1>我的曲谱</h1><button id="demo" class="secondary"><i data-icon="music"></i>打开示例曲</button></div>
+    <div id="tracks"></div>
+  </section>
+</main>
+<div id="popover" popover="auto"></div>
+<dialog id="dialog"><div class="modalTitle"><h2></h2><button id="close" class="ico" title="关闭"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
+<div id="toast" hidden role="status"></div>
+<div id="drop" hidden><b>松开以导入音频或视频</b></div>
+<audio id="audio" preload="auto"></audio>
+</body>
+</html>

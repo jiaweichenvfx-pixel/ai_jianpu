@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.shipu.test">
+ <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+ <application android:label="拾谱连接测试"/>
+ <instrumentation android:name=".Smoke" android:targetPackage="cn.shipu.player"/>
+</manifest>
